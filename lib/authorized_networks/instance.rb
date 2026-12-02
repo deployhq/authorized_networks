@@ -12,9 +12,11 @@ module AuthorizedNetworks
     #
     # @return [Hash<Symbol,Array>]
     def networks
-      if @networks && @networks_cached_at && (@networks_cached_at + @config.network_list_cache_ttl) >= Time.now.utc
-        # If we have cached some networks and it has expired, clear the
-        # cache so we can get a new copy of the networks list.
+      if @networks && @networks_cached_at && Time.now.utc >= (@networks_cached_at + @config.network_list_cache_ttl)
+        # The cached list is older than the TTL: clear it so a fresh copy is
+        # loaded below. (Until 1.0.4 this comparison was the wrong way round, so
+        # the file was re-read on every call within the TTL and never again
+        # after an idle period longer than it.)
         @networks = nil
       end
 

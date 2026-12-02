@@ -55,6 +55,56 @@ describe AuthorizedNetworks::Instance do
       expect(instance.networks[:default]).to all(be_a(IPAddr))
     end
 
+    context "when loaded from a file" do
+      let(:file) { Tempfile.new(['networks', '.yml']) }
+      let(:start) { Time.utc(2026, 1, 1, 12, 0, 0) }
+      let(:instance) do
+        path = file.path
+        AuthorizedNetworks::Instance.new do |config|
+          config.networks_file_path = path
+          config.network_list_cache_ttl = 3600
+        end
+      end
+
+      before { write_networks('10.0.0.1') }
+      after { file.close! }
+
+      def write_networks(ip)
+        File.write(file.path, { 'default' => [ip] }.to_yaml)
+      end
+
+      def at(time)
+        allow(Time).to receive(:now).and_return(time)
+      end
+
+      it "keeps the cached list until the TTL has passed" do
+        at(start)
+        instance.networks
+        write_networks('10.0.0.2')
+        at(start + 3599)
+        expect(instance.networks[:default].first).to include('10.0.0.1')
+      end
+
+      it "reloads the file once the TTL has passed" do
+        at(start)
+        instance.networks
+        write_networks('10.0.0.2')
+        at(start + 3600)
+        expect(instance.networks[:default].first).to include('10.0.0.2')
+      end
+
+      it "keeps reloading after an idle period longer than the TTL" do
+        at(start)
+        instance.networks
+        write_networks('10.0.0.2')
+        at(start + 86_400)
+        expect(instance.networks[:default].first).to include('10.0.0.2')
+        write_networks('10.0.0.3')
+        at(start + 86_400 + 3600)
+        expect(instance.networks[:default].first).to include('10.0.0.3')
+      end
+    end
+
   end
 
   context ".valid_ip?" do

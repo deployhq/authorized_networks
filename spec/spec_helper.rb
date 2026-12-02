@@ -1,4 +1,5 @@
 $:.unshift(File.expand_path('../../lib', __FILE__))
+require 'tempfile'
 require 'authorized_networks'
 
 AuthorizedNetworks.configure do |config|
