@@ -48,6 +48,11 @@ AuthorizedNetworks.configure do |config|
   # if you don't wish to load from a file.
   config.networks = {:some_group => ['172.16.0.0/24']}
 
+  # How long (seconds) the list loaded from the file is cached before it is read again.
+  # A change to the file, including a removed address, takes effect in each running
+  # process within this time. Default: 60.
+  config.network_list_cache_ttl = 60
+
 end
 ```
 

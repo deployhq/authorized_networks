@@ -27,12 +27,13 @@ module AuthorizedNetworks
     # @return [Hash<Symbol, Array>]
     attr_accessor :networks
 
-    # The length of time networks should be cached in the instance before being loaded
-    # again. This is in seconds.
+    # How long, in seconds, a network list loaded from the file is kept before the
+    # file is read again. It is also the longest an address removed from the file
+    # keeps being accepted by a running process, so keep it short. Default 60.
     #
     # @return [Integer]
     def network_list_cache_ttl
-      @network_list_cache_ttl || 3600
+      @network_list_cache_ttl || 60
     end
     attr_writer :network_list_cache_ttl
 
